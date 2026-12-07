@@ -1,8 +1,8 @@
 {
-  "name": "backend",
+  "name": "media-vault",
   "version": "0.0.1",
-  "description": "",
-  "author": "",
+  "description": "Home library and film collection",
+  "author": "Shkalenov Sergey, Stoykov Nikita",
   "private": true,
   "license": "UNLICENSED",
   "scripts": {
