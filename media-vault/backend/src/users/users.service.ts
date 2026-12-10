@@ -1,7 +1,7 @@
 import { Injectable, ConflictException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { User, UserRole } from './entities/user.entity';
+import { User } from './entities/user.entity';
 import * as bcrypt from 'bcrypt';
 
 @Injectable()
@@ -19,7 +19,7 @@ export class UsersService {
     return this.usersRepository.findOne({ where: { id } });
   }
 
-  async create(email: string, passwordPlain: string, name: string, role: UserRole): Promise<User> {
+  async create(email: string, passwordPlain: string, name: string): Promise<User> {
     const existingUser = await this.findByEmail(email);
     if (existingUser) {
       throw new ConflictException('Пользователь с таким email уже существует');
@@ -32,7 +32,6 @@ export class UsersService {
       email,
       password_hash,
       name,
-      role,
     });
 
     return this.usersRepository.save(user);

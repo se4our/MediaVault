@@ -1,30 +1,33 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn } from 'typeorm';
-
-export enum UserRole {
-  OWNER = 'OWNER',
-  FRIEND = 'FRIEND',
-}
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  OneToMany,
+} from 'typeorm';
+import { Library } from '../../libraries/entities/library.entity';
+import { LibraryMember } from '../../libraries/entities/library-member.entity';
 
 @Entity('users')
 export class User {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ unique: true })
-  email: string;
-
-  @Column()
-  password_hash: string;
-
-  @Column()
+  @Column({ type: 'varchar' })
   name: string;
 
-  @Column({ type: 'varchar', length: 20, default: UserRole.FRIEND })
-  role: UserRole;
+  @Column({ type: 'varchar', unique: true })
+  email: string;
 
-  @CreateDateColumn()
+  @Column({ type: 'varchar' })
+  password_hash: string;
+
+  @CreateDateColumn({ type: 'timestamp' })
   created_at: Date;
 
-  @UpdateDateColumn()
-  updated_at: Date;
+  @OneToMany(() => Library, (library) => library.owner)
+  libraries: Library[];
+
+  @OneToMany(() => LibraryMember, (member) => member.user)
+  memberships: LibraryMember[];
 }
