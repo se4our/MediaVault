@@ -5,10 +5,6 @@
       <input v-model="name" type="text" placeholder="Ваше имя" required />
       <input v-model="email" type="email" placeholder="Email" required />
       <input v-model="password" type="password" placeholder="Пароль (мин. 6 символов)" required />
-      <select v-model="role">
-        <option value="FRIEND">Друг (только просмотр)</option>
-        <option value="OWNER">Владелец (полный доступ)</option>
-      </select>
       <button type="submit">Создать аккаунт</button>
     </form>
     <p v-if="error" class="error">{{ error }}</p>
