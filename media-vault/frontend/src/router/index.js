@@ -2,11 +2,13 @@ import { createRouter, createWebHistory } from 'vue-router';
 import LoginView from '../views/LoginView.vue';
 import RegisterView from '../views/RegisterView.vue';
 import HomeView from '../views/HomeView.vue';
+import ItemsView from '../views/ItemsView.vue';
 
 const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', component: HomeView, meta: { requiresAuth: true } },
+    { path: '/', component: HomeView, meta: { requiresAuth: false } },
+    { path: '/items', component: ItemsView },
     { path: '/login', component: LoginView },
     { path: '/register', component: RegisterView },
   ],

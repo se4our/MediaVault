@@ -3,7 +3,7 @@
     <h1>Добро пожаловать в MediaVault!</h1>
     <p>Вы вошли как: <strong>{{ authStore.user?.name }}</strong> (Роль: {{ authStore.user?.role }})</p>
     <button @click="logout" style="padding: 10px; background: red; color: white; border: none; margin-top: 20px; cursor: pointer;">Выйти</button>
-    <p style="margin-top: 30px; color: gray;">Здесь завтра появится список книг и фильмов.</p>
+    <p style="margin-top: 30px; color: gray;">Список книг и фильмов уже появился!.</p>
   </div>
 </template>
 
