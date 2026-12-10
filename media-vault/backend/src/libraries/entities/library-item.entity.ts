@@ -7,7 +7,7 @@ import {
   JoinColumn,
 } from 'typeorm';
 import { Library } from './library.entity';
-import { Item } from './item.entity';
+import { Item } from '../../items/entities/item.entity';
 
 @Entity('library_items')
 export class LibraryItem {

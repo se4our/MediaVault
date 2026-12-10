@@ -5,7 +5,7 @@ import {
   CreateDateColumn,
   OneToMany,
 } from 'typeorm';
-import { LibraryItem } from './library-item.entity';
+import { LibraryItem } from '../../libraries/entities/library-item.entity';
 
 export enum ItemType {
   BOOK = 'BOOK',
