@@ -7,8 +7,7 @@ import {
   JoinColumn,
 } from 'typeorm';
 import { Library } from './library.entity';
-import { Book } from '../../books/entities/book.entity';
-import { Film } from '../../films/entities/film.entity';
+import { Item } from '../../items/entities/item.entity';
 
 @Entity('library_items')
 export class LibraryItem {
@@ -22,29 +21,22 @@ export class LibraryItem {
   @JoinColumn({ name: 'library_id' })
   library: Library;
 
-  @Column({ name: 'book_id', nullable: true })
-  book_id: number;
+  @Column({ name: 'item_id' })
+  item_id: number;
 
-  @ManyToOne(() => Book, (book) => book.library_items, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'book_id' })
-  book: Book;
-
-  @Column({ name: 'film_id', nullable: true })
-  film_id: number;
-
-  @ManyToOne(() => Film, (film) => film.library_items, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'film_id' })
-  film: Film;
+  @ManyToOne(() => Item, (item) => item.libraryItems, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'item_id' })
+  item: Item;
 
   @Column({ type: 'varchar', default: 'PLANNING' })
   status: string;
 
-  @Column({ nullable: true })
-  rating: number;
+  @Column({ type: 'int', nullable: true })
+  rating: number | null;
 
   @Column({ type: 'text', nullable: true })
-  review: string;
+  review: string | null;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: 'timestamp' })
   added_at: Date;
 }
