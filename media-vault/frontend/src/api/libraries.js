@@ -12,4 +12,9 @@ export const librariesApi = {
     api.patch(`/libraries/${libraryId}/items/${itemId}`, data),
   removeItem: (libraryId, itemId) =>
     api.delete(`/libraries/${libraryId}/items/${itemId}`),
+
+  addMember: (libraryId, data) =>
+    api.post(`/libraries/${libraryId}/members`, data),
+  removeMember: (libraryId, memberId) =>
+    api.delete(`/libraries/${libraryId}/members/${memberId}`),
 };

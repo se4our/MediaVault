@@ -1,13 +1,15 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { useRoute, RouterLink } from 'vue-router';
 import { librariesApi } from '../api/libraries';
 import { itemsApi } from '../api/items';
+import { useAuthStore } from '../stores/auth';
 
 const API_URL = 'http://localhost:3000';
 
 const route = useRoute();
 const libraryId = Number(route.params.id);
+const authStore = useAuthStore();
 
 const library = ref(null);
 const catalogItems = ref([]);
@@ -29,6 +31,11 @@ const editForm = ref({
   review: '',
 });
 
+const memberForm = ref({
+  email: '',
+  role: 'MEMBER',
+});
+
 const statusLabels = {
   PLANNING: 'В планах',
   IN_PROGRESS: 'Читаю / Смотрю',
@@ -42,6 +49,19 @@ const statusBadgeClasses = {
   COMPLETED: 'bg-success',
   DROPPED: 'bg-danger',
 };
+
+const isOwner = computed(() => {
+  return library.value?.owner_id === authStore.user?.id;
+});
+
+const canEditShelf = computed(() => {
+  if (!library.value || !authStore.user) return false;
+  if (isOwner.value) return true;
+  const currentMember = library.value.members?.find(
+    (m) => m.user_id === authStore.user.id,
+  );
+  return currentMember && currentMember.role !== 'VIEWER';
+});
 
 const fetchData = async () => {
   loading.value = true;
@@ -122,6 +142,33 @@ const handleRemove = async (shelfItemId) => {
   }
 };
 
+const handleAddMember = async () => {
+  if (!memberForm.value.email) return;
+  error.value = '';
+  try {
+    await librariesApi.addMember(libraryId, {
+      email: memberForm.value.email,
+      role: memberForm.value.role,
+    });
+    memberForm.value = { email: '', role: 'MEMBER' };
+    await fetchData();
+  } catch (err) {
+    const msg = err.response?.data?.message;
+    error.value = Array.isArray(msg) ? msg.join(', ') : msg || 'Ошибка приглашения участника';
+  }
+};
+
+const handleRemoveMember = async (memberId) => {
+  if (!confirm('Удалить участника из библиотеки?')) return;
+  error.value = '';
+  try {
+    await librariesApi.removeMember(libraryId, memberId);
+    await fetchData();
+  } catch (err) {
+    error.value = err.response?.data?.message || 'Ошибка удаления участника';
+  }
+};
+
 onMounted(fetchData);
 </script>
 
@@ -142,14 +189,88 @@ onMounted(fetchData);
 
     <template v-else-if="library">
       <div class="mb-4">
-        <h1 class="h3 mb-1">{{ library.title }}</h1>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <h1 class="h3 mb-0">{{ library.title }}</h1>
+          <span v-if="!isOwner" class="badge bg-info text-dark">Общий доступ</span>
+        </div>
         <p v-if="library.description" class="text-muted mb-0">
           {{ library.description }}
         </p>
       </div>
 
-      <!-- Форма добавления из каталога на полку -->
-      <form @submit.prevent="handleAdd" class="card shadow-sm mb-4">
+      <!-- Блок участников библиотеки -->
+            <!-- Блок участников библиотеки -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+          <h2 class="h5 card-title mb-3">
+            Участники библиотеки ({{ (library.members?.length || 0) + 1 }})
+          </h2>
+
+          <form v-if="isOwner" @submit.prevent="handleAddMember" class="row g-2 mb-3">
+            <div class="col-md-6">
+              <input
+                v-model="memberForm.email"
+                type="email"
+                class="form-control form-control-sm"
+                placeholder="Email пользователя для приглашения..."
+                required
+              />
+            </div>
+            <div class="col-md-3">
+              <select v-model="memberForm.role" class="form-select form-select-sm">
+                <option value="MEMBER">Участник (может править)</option>
+                <option value="VIEWER">Наблюдатель (только чтение)</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <button type="submit" class="btn btn-primary btn-sm w-100">Пригласить</button>
+            </div>
+          </form>
+
+          <ul class="list-group list-group-flush">
+            <!-- Владелец -->
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+              <div>
+                <strong>{{ library.owner?.name || 'Владелец' }}</strong>
+                <span v-if="library.owner?.email" class="text-muted small ms-2">
+                  {{ library.owner.email }}
+                </span>
+                <span class="badge bg-warning text-dark ms-2">Владелец</span>
+              </div>
+            </li>
+
+            <!-- Приглашённые участники -->
+            <li
+              v-for="m in library.members"
+              :key="m.id"
+              class="list-group-item px-0 d-flex justify-content-between align-items-center"
+            >
+              <div>
+                <strong>{{ m.user?.name || 'Пользователь' }}</strong>
+                <span class="text-muted small ms-2">{{ m.user?.email }}</span>
+                <span
+                  class="badge ms-2"
+                  :class="m.role === 'VIEWER' ? 'bg-secondary' : 'bg-primary-subtle text-primary'"
+                >
+                  {{ m.role === 'VIEWER' ? 'Только просмотр' : 'Участник' }}
+                </span>
+              </div>
+
+              <button
+                v-if="isOwner || m.user_id === authStore.user?.id"
+                type="button"
+                class="btn btn-outline-danger btn-sm"
+                @click="handleRemoveMember(m.id)"
+              >
+                {{ m.user_id === authStore.user?.id ? 'Выйти' : 'Удалить' }}
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Форма добавления из каталога на полку (только для владельца и MEMBER) -->
+      <form v-if="canEditShelf" @submit.prevent="handleAdd" class="card shadow-sm mb-4">
         <div class="card-body">
           <h2 class="h5 card-title mb-3">Добавить на полку из общего каталога</h2>
 
@@ -256,7 +377,7 @@ onMounted(fetchData);
               </div>
 
               <div
-                v-if="editingShelfId !== shelfItem.id"
+                v-if="canEditShelf && editingShelfId !== shelfItem.id"
                 class="btn-group btn-group-sm flex-shrink-0"
               >
                 <button

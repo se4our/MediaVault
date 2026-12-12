@@ -17,6 +17,7 @@ import { CreateLibraryDto } from './dto/create-library.dto';
 import { UpdateLibraryDto } from './dto/update-library.dto';
 import { AddLibraryItemDto } from './dto/add-library-item.dto';
 import { UpdateLibraryItemDto } from './dto/update-library-item.dto';
+import { AddLibraryMemberDto } from './dto/add-library-member.dto';
 
 @ApiTags('libraries')
 @ApiBearerAuth()
@@ -80,5 +81,23 @@ export class LibrariesController {
     @Request() req: any,
   ) {
     return this.librariesService.removeItem(id, itemId, req.user.id);
+  }
+
+  @Post(':id/members')
+  addMember(
+    @Param('id', ParseIntPipe) id: number,
+    @Request() req: any,
+    @Body() dto: AddLibraryMemberDto,
+  ) {
+    return this.librariesService.addMember(id, req.user.id, dto);
+  }
+
+  @Delete(':id/members/:memberId')
+  removeMember(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('memberId', ParseIntPipe) memberId: number,
+    @Request() req: any,
+  ) {
+    return this.librariesService.removeMember(id, memberId, req.user.id);
   }
 }
