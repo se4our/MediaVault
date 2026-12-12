@@ -15,6 +15,8 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { LibrariesService } from './libraries.service';
 import { CreateLibraryDto } from './dto/create-library.dto';
 import { UpdateLibraryDto } from './dto/update-library.dto';
+import { AddLibraryItemDto } from './dto/add-library-item.dto';
+import { UpdateLibraryItemDto } from './dto/update-library-item.dto';
 
 @ApiTags('libraries')
 @ApiBearerAuth()
@@ -50,5 +52,33 @@ export class LibrariesController {
   @Delete(':id')
   remove(@Param('id', ParseIntPipe) id: number, @Request() req: any) {
     return this.librariesService.remove(id, req.user.id);
+  }
+
+  @Post(':id/items')
+  addItem(
+    @Param('id', ParseIntPipe) id: number,
+    @Request() req: any,
+    @Body() dto: AddLibraryItemDto,
+  ) {
+    return this.librariesService.addItem(id, req.user.id, dto);
+  }
+
+  @Patch(':id/items/:itemId')
+  updateItem(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('itemId', ParseIntPipe) itemId: number,
+    @Request() req: any,
+    @Body() dto: UpdateLibraryItemDto,
+  ) {
+    return this.librariesService.updateItem(id, itemId, req.user.id, dto);
+  }
+
+  @Delete(':id/items/:itemId')
+  removeItem(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('itemId', ParseIntPipe) itemId: number,
+    @Request() req: any,
+  ) {
+    return this.librariesService.removeItem(id, itemId, req.user.id);
   }
 }
