@@ -1,6 +1,8 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Brackets, Repository } from 'typeorm';
+import * as fs from 'fs/promises';
+import { join } from 'path';
 import { Item } from './entities/item.entity';
 import { LibraryItem } from '../libraries/entities/library-item.entity';
 import { CreateItemDto } from './dto/create-item.dto';
@@ -71,6 +73,18 @@ export class ItemsService {
     return this.itemsRepository.save(item);
   }
 
+  async updateCover(id: number, coverUrl: string): Promise<Item> {
+    const item = await this.findOne(id);
+
+    if (item.cover_url) {
+      const oldPath = join(process.cwd(), item.cover_url);
+      await fs.unlink(oldPath).catch(() => {});
+    }
+
+    item.cover_url = coverUrl;
+    return this.itemsRepository.save(item);
+  }
+
   async remove(id: number): Promise<void> {
     const item = await this.findOne(id);
     const usagesCount = await this.libraryItemsRepository.count({
@@ -81,6 +95,11 @@ export class ItemsService {
       throw new ConflictException(
         'Нельзя удалить этот элемент, так как он добавлен в библиотеки пользователей',
       );
+    }
+
+    if (item.cover_url) {
+      const oldPath = join(process.cwd(), item.cover_url);
+      await fs.unlink(oldPath).catch(() => {});
     }
 
     await this.itemsRepository.remove(item);

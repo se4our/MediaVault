@@ -44,6 +44,9 @@ export class Item {
   @Column({ type: 'int', nullable: true })
   duration_minutes: number | null;
 
+  @Column({ type: 'varchar', nullable: true })
+  cover_url: string | null;
+
   @CreateDateColumn({ type: 'timestamp' })
   created_at: Date;
 

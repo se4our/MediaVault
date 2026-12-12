@@ -8,6 +8,11 @@ import {
 import { Library } from '../../libraries/entities/library.entity';
 import { LibraryMember } from '../../libraries/entities/library-member.entity';
 
+export enum UserRole {
+  USER = 'USER',
+  ADMIN = 'ADMIN',
+}
+
 @Entity('users')
 export class User {
   @PrimaryGeneratedColumn()
@@ -21,6 +26,13 @@ export class User {
 
   @Column({ type: 'varchar' })
   password_hash: string;
+
+  @Column({
+    type: 'enum',
+    enum: UserRole,
+    default: UserRole.USER,
+  })
+  role: UserRole;
 
   @CreateDateColumn({ type: 'timestamp' })
   created_at: Date;

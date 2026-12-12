@@ -2,6 +2,8 @@
 import { ref, onMounted } from 'vue';
 import { itemsApi } from '../api/items';
 
+const API_URL = 'http://localhost:3000';
+
 const items = ref([]);
 const loading = ref(false);
 const error = ref('');
@@ -89,6 +91,21 @@ const handleSubmit = async () => {
   } catch (err) {
     const msg = err.response?.data?.message;
     error.value = Array.isArray(msg) ? msg.join(', ') : msg || 'Ошибка сохранения';
+  }
+};
+
+const handleCoverUpload = async (id, event) => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  error.value = '';
+  try {
+    await itemsApi.uploadCover(id, file);
+    await fetchItems();
+  } catch (err) {
+    const msg = err.response?.data?.message;
+    error.value = Array.isArray(msg) ? msg.join(', ') : msg || 'Ошибка загрузки обложки';
+  } finally {
+    event.target.value = '';
   }
 };
 
@@ -186,25 +203,46 @@ onMounted(fetchItems);
     <div v-if="loading">Загрузка...</div>
     <div v-else-if="items.length === 0">Ничего не найдено.</div>
     <div v-else style="display: flex; flex-direction: column; gap: 10px;">
-      <div v-for="item in items" :key="item.id" style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
-        <div>
-          <strong>[{{ item.type === 'BOOK' ? 'Книга' : 'Фильм' }}] {{ item.title }}</strong>
-          <span v-if="item.year"> ({{ item.year }})</span>
-          <div v-if="item.genre" style="font-size: 0.9em; color: var(--text-muted);">Жанр: {{ item.genre }}</div>
-          <div v-if="item.type === 'BOOK' && (item.author || item.pages)" style="font-size: 0.9em;">
-            <span v-if="item.author">Автор: {{ item.author }}. </span>
-            <span v-if="item.pages">Страниц: {{ item.pages }}</span>
+      <div v-for="item in items" :key="item.id" style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;">
+        <div style="display: flex; gap: 14px; align-items: flex-start;">
+          <img
+            v-if="item.cover_url"
+            :src="`${API_URL}${item.cover_url}`"
+            alt="Обложка"
+            style="width: 72px; height: 104px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border); flex-shrink: 0;"
+          />
+          <div
+            v-else
+            style="width: 72px; height: 104px; border-radius: 4px; border: 1px dashed var(--border); display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--text-muted); text-align: center; padding: 4px; flex-shrink: 0;"
+          >
+            Нет обложки
           </div>
-          <div v-if="item.type === 'MOVIE' && (item.director || item.duration_minutes)" style="font-size: 0.9em;">
-            <span v-if="item.director">Режиссёр: {{ item.director }}. </span>
-            <span v-if="item.duration_minutes">Длительность: {{ item.duration_minutes }} мин.</span>
+
+          <div>
+            <strong>[{{ item.type === 'BOOK' ? 'Книга' : 'Фильм' }}] {{ item.title }}</strong>
+            <span v-if="item.year"> ({{ item.year }})</span>
+            <div v-if="item.genre" style="font-size: 0.9em; color: var(--text-muted);">Жанр: {{ item.genre }}</div>
+            <div v-if="item.type === 'BOOK' && (item.author || item.pages)" style="font-size: 0.9em;">
+              <span v-if="item.author">Автор: {{ item.author }}. </span>
+              <span v-if="item.pages">Страниц: {{ item.pages }}</span>
+            </div>
+            <div v-if="item.type === 'MOVIE' && (item.director || item.duration_minutes)" style="font-size: 0.9em;">
+              <span v-if="item.director">Режиссёр: {{ item.director }}. </span>
+              <span v-if="item.duration_minutes">Длительность: {{ item.duration_minutes }} мин.</span>
+            </div>
+            <p v-if="item.description" style="margin: 5px 0 0; font-size: 0.9em;">{{ item.description }}</p>
           </div>
-          <p v-if="item.description" style="margin: 5px 0 0; font-size: 0.9em;">{{ item.description }}</p>
         </div>
 
-        <div style="display: flex; gap: 6px; flex-shrink: 0;">
-          <button class="btn-secondary" @click="startEdit(item)">Изменить</button>
-          <button class="btn-danger" @click="handleDelete(item.id)">Удалить</button>
+        <div style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; align-items: flex-end;">
+          <div style="display: flex; gap: 6px;">
+            <button class="btn-secondary" @click="startEdit(item)">Изменить</button>
+            <button class="btn-danger" @click="handleDelete(item.id)">Удалить</button>
+          </div>
+          <label class="btn-secondary" style="padding: 6px 12px; border-radius: var(--radius); font-size: 13px; cursor: pointer; background-color: #e5e7eb; color: var(--text);">
+            {{ item.cover_url ? 'Сменить обложку' : 'Загрузить обложку' }}
+            <input type="file" accept="image/jpeg,image/png" style="display: none;" @change="handleCoverUpload(item.id, $event)" />
+          </label>
         </div>
       </div>
 

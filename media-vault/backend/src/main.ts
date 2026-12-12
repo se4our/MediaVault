@@ -3,9 +3,16 @@ import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { HttpExceptionFilter } from './common/filters/http-exception/http-exception.filter';
+import { NestExpressApplication } from '@nestjs/platform-express';
+import { join } from 'path';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  // Раздача загруженных файлов по адресу /uploads/...
+  app.useStaticAssets(join(__dirname, '..', 'uploads'), {
+    prefix: '/uploads/',
+  });
 
   // 1. Разрешаем CORS (чтобы фронтенд на Vue мог делать запросы к серверу)
   app.enableCors();
@@ -16,8 +23,8 @@ async function bootstrap() {
     transform: true, // Автоматически преобразует типы
   }));
 
-  // 3. Глобальный фильтр ошибок (Твоя задача 1)
-  // Теперь при любой ошибке клиент получит понятный JSON, а не страшный стек вызовов
+  // 3. Глобальный фильтр ошибок
+  // Теперь при любой ошибке клиент получит JSON, а не стек вызовов
   app.useGlobalFilters(new HttpExceptionFilter());
 
   // 4. Настройка Swagger (Документация API)
