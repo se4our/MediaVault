@@ -18,6 +18,10 @@ const error = ref('');
 
 const editingShelfId = ref(null);
 
+const shelfSearch = ref('');
+const shelfStatusFilter = ref('');
+const shelfTypeFilter = ref('');
+
 const addForm = ref({
   item_id: '',
   status: 'PLANNING',
@@ -62,6 +66,33 @@ const canEditShelf = computed(() => {
   );
   return currentMember && currentMember.role !== 'VIEWER';
 });
+
+const filteredShelfItems = computed(() => {
+  const items = library.value?.items || [];
+  const q = shelfSearch.value.trim().toLowerCase();
+
+  return items.filter((shelfItem) => {
+    const matchesStatus =
+      !shelfStatusFilter.value || shelfItem.status === shelfStatusFilter.value;
+
+    const matchesType =
+      !shelfTypeFilter.value || shelfItem.item?.type === shelfTypeFilter.value;
+
+    const title = shelfItem.item?.title?.toLowerCase() || '';
+    const author = shelfItem.item?.author?.toLowerCase() || '';
+    const director = shelfItem.item?.director?.toLowerCase() || '';
+    const matchesSearch =
+      !q || title.includes(q) || author.includes(q) || director.includes(q);
+
+    return matchesStatus && matchesType && matchesSearch;
+  });
+});
+
+const resetShelfFilters = () => {
+  shelfSearch.value = '';
+  shelfTypeFilter.value = '';
+  shelfStatusFilter.value = '';
+};
 
 const fetchData = async () => {
   loading.value = true;
@@ -187,7 +218,7 @@ onMounted(fetchData);
 
     <div v-if="loading && !library" class="text-center py-4 text-muted">Загрузка...</div>
 
-    <template v-else-if="library">
+    <div v-else-if="library">
       <div class="mb-4">
         <div class="d-flex align-items-center gap-2 mb-1">
           <h1 class="h3 mb-0">{{ library.title }}</h1>
@@ -199,7 +230,6 @@ onMounted(fetchData);
       </div>
 
       <!-- Блок участников библиотеки -->
-            <!-- Блок участников библиотеки -->
       <div class="card shadow-sm mb-4">
         <div class="card-body">
           <h2 class="h5 card-title mb-3">
@@ -320,15 +350,76 @@ onMounted(fetchData);
         </div>
       </form>
 
-      <!-- Список вещей на полке -->
-      <h2 class="h5 mb-3">Содержимое полки ({{ library.items?.length || 0 }})</h2>
+      <!-- Заголовок, вкладки статусов и поиск по полке -->
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h2 class="h5 mb-0">
+          Содержимое полки ({{ filteredShelfItems.length }} из {{ library.items?.length || 0 }})
+        </h2>
+
+        <div class="btn-group btn-group-sm" role="group">
+          <button
+            type="button"
+            class="btn"
+            :class="shelfStatusFilter === '' ? 'btn-primary' : 'btn-outline-primary'"
+            @click="shelfStatusFilter = ''"
+          >
+            Все
+          </button>
+          <button
+            v-for="(label, key) in statusLabels"
+            :key="key"
+            type="button"
+            class="btn"
+            :class="shelfStatusFilter === key ? 'btn-primary' : 'btn-outline-primary'"
+            @click="shelfStatusFilter = key"
+          >
+            {{ label }}
+          </button>
+        </div>
+      </div>
+
+    <div v-if="library.items && library.items.length > 0" class="card shadow-sm mb-3">
+        <div class="card-body py-2">
+          <div class="row g-2 align-items-center">
+            <div class="col-md-7">
+              <input
+                v-model="shelfSearch"
+                type="text"
+                class="form-control form-control-sm"
+                placeholder="Поиск по названию, автору или режиссёру на полке..."
+              />
+            </div>
+            <div class="col-md-3">
+              <select v-model="shelfTypeFilter" class="form-select form-select-sm">
+                <option value="">Все типы</option>
+                <option value="BOOK">Книги</option>
+                <option value="MOVIE">Фильмы</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <button
+                type="button"
+                class="btn btn-outline-secondary btn-sm w-100"
+                :disabled="!shelfSearch && !shelfTypeFilter && !shelfStatusFilter"
+                @click="resetShelfFilters"
+              >
+                Сбросить
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
 
       <div v-if="!library.items || library.items.length === 0" class="alert alert-secondary">
         На этой полке пока пусто.
       </div>
+      <div v-else-if="filteredShelfItems.length === 0" class="alert alert-secondary">
+        По выбранному фильтру на полке ничего не найдено.
+      </div>
 
       <div v-else class="d-flex flex-column gap-3">
-        <div v-for="shelfItem in library.items" :key="shelfItem.id" class="card shadow-sm">
+        <div v-for="shelfItem in filteredShelfItems" :key="shelfItem.id" class="card shadow-sm">
           <div class="card-body">
             <div class="d-flex justify-content-between align-items-start gap-3">
               <div class="d-flex gap-3 align-items-start">
@@ -397,6 +488,7 @@ onMounted(fetchData);
               </div>
             </div>
 
+
             <!-- Встроенная форма редактирования статуса/оценки/отзыва -->
             <div v-if="editingShelfId === shelfItem.id" class="mt-3 pt-3 border-top">
               <div class="row g-2">
@@ -445,6 +537,6 @@ onMounted(fetchData);
           </div>
         </div>
       </div>
-    </template>
+    </div>
   </div>
 </template>
