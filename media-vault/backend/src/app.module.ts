@@ -7,6 +7,7 @@ import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
 import { ItemsModule } from './items/items.module';
 import { LoansModule } from './loans/loans.module';
+import { LibrariesModule } from './libraries/libraries.module';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { LoansModule } from './loans/loans.module';
     AuthModule,
     ItemsModule,
     LoansModule,
+    LibrariesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
