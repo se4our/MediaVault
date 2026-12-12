@@ -11,84 +11,39 @@ const logout = () => {
 </script>
 
 <template>
-  <header class="navbar">
-    <div class="navbar-inner">
-      <div class="nav-links">
-        <RouterLink to="/" class="brand">MediaVault</RouterLink>
-        <RouterLink to="/" class="nav-item">Главная</RouterLink>
-        <RouterLink to="/items" class="nav-item">Каталог</RouterLink>
-        <RouterLink to="/libraries" class="nav-item">Мои библиотеки</RouterLink>
+  <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm">
+    <div class="container">
+      <RouterLink to="/" class="navbar-brand fw-bold text-primary">
+        MediaVault
+      </RouterLink>
+
+      <div class="navbar-nav me-auto flex-row gap-3">
+        <RouterLink to="/" class="nav-link" active-class="active fw-semibold text-primary">
+          Главная
+        </RouterLink>
+        <RouterLink to="/items" class="nav-link" active-class="active fw-semibold text-primary">
+          Каталог
+        </RouterLink>
+        <RouterLink to="/libraries" class="nav-link" active-class="active fw-semibold text-primary">
+          Мои библиотеки
+        </RouterLink>
       </div>
 
-      <div class="nav-actions">
+      <div class="d-flex align-items-center gap-2">
         <template v-if="isAuth()">
-          <button class="btn-secondary" @click="logout">Выйти</button>
+          <button class="btn btn-outline-secondary btn-sm" @click="logout">
+            Выйти
+          </button>
         </template>
         <template v-else>
-          <RouterLink to="/login" class="nav-item">Вход</RouterLink>
-          <RouterLink to="/register" class="btn-register">Регистрация</RouterLink>
+          <RouterLink to="/login" class="btn btn-outline-primary btn-sm">
+            Вход
+          </RouterLink>
+          <RouterLink to="/register" class="btn btn-primary btn-sm">
+            Регистрация
+          </RouterLink>
         </template>
       </div>
     </div>
-  </header>
+  </nav>
 </template>
-
-<style scoped>
-.navbar {
-  background-color: var(--surface);
-  border-bottom: 1px solid var(--border);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
-}
-
-.navbar-inner {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 12px 16px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.nav-links,
-.nav-actions {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.brand {
-  font-weight: 700;
-  font-size: 18px;
-  color: var(--primary);
-  text-decoration: none;
-  margin-right: 8px;
-}
-
-.nav-item {
-  color: var(--text-muted);
-  text-decoration: none;
-  font-size: 15px;
-  font-weight: 500;
-  transition: color 0.2s;
-}
-
-.nav-item:hover,
-.nav-item.router-link-exact-active {
-  color: var(--primary);
-}
-
-.btn-register {
-  background-color: var(--primary);
-  color: #ffffff;
-  text-decoration: none;
-  padding: 7px 14px;
-  border-radius: var(--radius);
-  font-size: 14px;
-  font-weight: 500;
-  transition: background-color 0.2s;
-}
-
-.btn-register:hover {
-  background-color: var(--primary-hover);
-}
-</style>

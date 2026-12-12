@@ -1,16 +1,3 @@
-<template>
-  <div class="auth-container">
-    <h2>Вход в MediaVault</h2>
-    <form @submit.prevent="handleLogin">
-      <input v-model="email" type="email" placeholder="Email" required />
-      <input v-model="password" type="password" placeholder="Пароль" required />
-      <button type="submit">Войти</button>
-    </form>
-    <p v-if="error" class="error">{{ error }}</p>
-    <p>Нет аккаунта? <router-link to="/register">Зарегистрироваться</router-link></p>
-  </div>
-</template>
-
 <script setup>
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -24,59 +11,69 @@ const router = useRouter();
 const authStore = useAuthStore();
 
 const handleLogin = async () => {
+  error.value = '';
   try {
     const response = await api.post('/auth/login', {
       email: email.value,
       password: password.value,
     });
-    
+
     authStore.setAuth(response.data.access_token, response.data.user);
-    router.push('/'); // Перекидываем на главную
+    router.push('/');
   } catch (err) {
-    error.value = err.response?.data?.message || 'Ошибка входа. Проверьте данные.';
+    const msg = err.response?.data?.message;
+    error.value = Array.isArray(msg) ? msg.join(', ') : msg || 'Ошибка входа. Проверьте данные.';
   }
 };
 </script>
 
-<style scoped>
-.auth-container { 
-  max-width: 350px; 
-  margin: 80px auto; 
-  padding: 30px; 
-  border: 1px solid #ddd; 
-  border-radius: 8px; 
-  background-color: #fff; 
-  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-  color: #333; /* <-- ВОТ ЭТО СДЕЛАЕТ ТЕКСТ ЧЕРНЫМ */
-  text-align: center;
-}
-h2 {
-  margin-top: 0;
-  color: #2c3e50;
-}
-input { 
-  width: 100%; 
-  padding: 10px; 
-  margin-bottom: 15px; 
-  box-sizing: border-box; 
-  border: 1px solid #ccc;
-  border-radius: 4px;
-}
-button { 
-  width: 100%; 
-  padding: 10px; 
-  background: #42b983; 
-  color: white; 
-  border: none; 
-  border-radius: 4px;
-  cursor: pointer; 
-  font-size: 16px;
-}
-button:hover { background: #3aa876; }
-.error { 
-  color: #e74c3c; 
-  margin-bottom: 10px;
-}
-p { margin-top: 15px; color: #555; }
-a { color: #3498db; text-decoration: none; }
-</style>
+<template>
+  <div class="row justify-content-center mt-5">
+    <div class="col-md-5 col-lg-4">
+      <div class="card shadow-sm">
+        <div class="card-body p-4">
+          <h2 class="h4 text-center mb-4">Вход в MediaVault</h2>
+
+          <div v-if="error" class="alert alert-danger py-2 small" role="alert">
+            {{ error }}
+          </div>
+
+          <form @submit.prevent="handleLogin">
+            <div class="mb-3">
+              <label class="form-label small text-muted mb-1">Email</label>
+              <input
+                v-model="email"
+                type="email"
+                class="form-control"
+                placeholder="name@example.com"
+                required
+              />
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small text-muted mb-1">Пароль</label>
+              <input
+                v-model="password"
+                type="password"
+                class="form-control"
+                placeholder="Введите пароль"
+                required
+              />
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">
+              Войти
+            </button>
+          </form>
+
+          <p class="text-center text-muted small mt-3 mb-0">
+            Нет аккаунта?
+            <router-link to="/register" class="text-decoration-none">
+              Зарегистрироваться
+            </router-link>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>

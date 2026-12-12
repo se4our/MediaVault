@@ -77,7 +77,10 @@ const handleSubmit = async () => {
     author: form.value.type === 'BOOK' ? form.value.author || undefined : undefined,
     pages: form.value.type === 'BOOK' && form.value.pages ? Number(form.value.pages) : undefined,
     director: form.value.type === 'MOVIE' ? form.value.director || undefined : undefined,
-    duration_minutes: form.value.type === 'MOVIE' && form.value.duration_minutes ? Number(form.value.duration_minutes) : undefined,
+    duration_minutes:
+      form.value.type === 'MOVIE' && form.value.duration_minutes
+        ? Number(form.value.duration_minutes)
+        : undefined,
   };
 
   try {
@@ -146,112 +149,219 @@ const handleDelete = async (id) => {
 onMounted(fetchItems);
 </script>
 
+
 <template>
   <div>
-    <h1>Общий каталог (Книги и Фильмы)</h1>
+    <h1 class="h3 mb-4">Общий каталог (Книги и Фильмы)</h1>
 
-    <div v-if="error" style="color: var(--danger); margin-bottom: 15px; padding: 10px; border: 1px solid var(--danger); border-radius: var(--radius); background: #fef2f2;">
+    <div v-if="error" class="alert alert-danger" role="alert">
       {{ error }}
     </div>
 
-    <form @submit.prevent="handleSubmit" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px;">
-      <h3 style="margin: 0 0 4px;">{{ editingId ? 'Редактировать запись' : 'Добавить новую запись' }}</h3>
+    <form @submit.prevent="handleSubmit" class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h2 class="h5 card-title mb-3">
+          {{ editingId ? 'Редактировать запись' : 'Добавить новую запись' }}
+        </h2>
 
-      <select v-model="form.type">
-        <option value="BOOK">Книга</option>
-        <option value="MOVIE">Фильм</option>
-      </select>
+        <div class="row g-3">
+          <div class="col-md-3">
+            <select v-model="form.type" class="form-select">
+              <option value="BOOK">Книга</option>
+              <option value="MOVIE">Фильм</option>
+            </select>
+          </div>
 
-      <input v-model="form.title" placeholder="Название *" required />
-      <input v-model="form.year" type="number" placeholder="Год выхода" />
-      <input v-model="form.genre" placeholder="Жанр" />
-      <textarea v-model="form.description" placeholder="Описание"></textarea>
+          <div class="col-md-9">
+            <input v-model="form.title" class="form-control" placeholder="Название *" required />
+          </div>
 
-      <template v-if="form.type === 'BOOK'">
-        <input v-model="form.author" placeholder="Автор" />
-        <input v-model="form.pages" type="number" min="1" placeholder="Количество страниц" />
-      </template>
+          <div class="col-md-4">
+            <input v-model="form.year" type="number" class="form-control" placeholder="Год выхода" />
+          </div>
 
-      <template v-if="form.type === 'MOVIE'">
-        <input v-model="form.director" placeholder="Режиссёр" />
-        <input v-model="form.duration_minutes" type="number" min="1" placeholder="Длительность (мин)" />
-      </template>
+          <div class="col-md-8">
+            <input v-model="form.genre" class="form-control" placeholder="Жанр" />
+          </div>
 
-      <div style="display: flex; gap: 10px;">
-        <button type="submit">{{ editingId ? 'Сохранить' : 'Добавить' }}</button>
-        <button v-if="editingId" type="button" class="btn-secondary" @click="resetForm">Отмена</button>
+          <div v-if="form.type === 'BOOK'" class="col-md-8">
+            <input v-model="form.author" class="form-control" placeholder="Автор" />
+          </div>
+          <div v-if="form.type === 'BOOK'" class="col-md-4">
+            <input
+              v-model="form.pages"
+              type="number"
+              min="1"
+              class="form-control"
+              placeholder="Количество страниц"
+            />
+          </div>
+
+          <div v-if="form.type === 'MOVIE'" class="col-md-8">
+            <input v-model="form.director" class="form-control" placeholder="Режиссёр" />
+          </div>
+          <div v-if="form.type === 'MOVIE'" class="col-md-4">
+            <input
+              v-model="form.duration_minutes"
+              type="number"
+              min="1"
+              class="form-control"
+              placeholder="Длительность (мин)"
+            />
+          </div>
+
+          <div class="col-12">
+            <textarea
+              v-model="form.description"
+              class="form-control"
+              rows="2"
+              placeholder="Описание"
+            ></textarea>
+          </div>
+
+          <div class="col-12 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+              {{ editingId ? 'Сохранить' : 'Добавить' }}
+            </button>
+            <button
+              v-if="editingId"
+              type="button"
+              class="btn btn-outline-secondary"
+              @click="resetForm"
+            >
+              Отмена
+            </button>
+          </div>
+        </div>
       </div>
     </form>
 
-    <!-- Блок поиска и фильтрации -->
-    <div style="display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap;">
-      <input
-        v-model="search"
-        placeholder="Поиск по названию, автору или режиссёру..."
-        style="flex: 2; min-width: 220px;"
-        @keyup.enter="applyFilters"
-      />
-      <select v-model="filterType" style="flex: 1; min-width: 140px;" @change="applyFilters">
-        <option value="">Все типы</option>
-        <option value="BOOK">Книги</option>
-        <option value="MOVIE">Фильмы</option>
-      </select>
-      <button type="button" @click="applyFilters">Найти</button>
-      <button v-if="search || filterType" type="button" class="btn-secondary" @click="resetFilters">Сбросить</button>
+    <div class="card shadow-sm mb-3">
+      <div class="card-body py-3">
+        <div class="row g-2 align-items-center">
+          <div class="col-md-6">
+            <input
+              v-model="search"
+              class="form-control"
+              placeholder="Поиск по названию, автору или режиссёру..."
+              @keyup.enter="applyFilters"
+            />
+          </div>
+          <div class="col-md-3">
+            <select v-model="filterType" class="form-select" @change="applyFilters">
+              <option value="">Все типы</option>
+              <option value="BOOK">Книги</option>
+              <option value="MOVIE">Фильмы</option>
+            </select>
+          </div>
+          <div class="col-md-3 d-flex gap-2">
+            <button type="button" class="btn btn-primary flex-grow-1" @click="applyFilters">
+              Найти
+            </button>
+            <button
+              v-if="search || filterType"
+              type="button"
+              class="btn btn-outline-secondary"
+              @click="resetFilters"
+            >
+              Сбросить
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <div v-if="loading">Загрузка...</div>
-    <div v-else-if="items.length === 0">Ничего не найдено.</div>
-    <div v-else style="display: flex; flex-direction: column; gap: 10px;">
-      <div v-for="item in items" :key="item.id" style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;">
-        <div style="display: flex; gap: 14px; align-items: flex-start;">
-          <img
-            v-if="item.cover_url"
-            :src="`${API_URL}${item.cover_url}`"
-            alt="Обложка"
-            style="width: 72px; height: 104px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border); flex-shrink: 0;"
-          />
-          <div
-            v-else
-            style="width: 72px; height: 104px; border-radius: 4px; border: 1px dashed var(--border); display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--text-muted); text-align: center; padding: 4px; flex-shrink: 0;"
-          >
-            Нет обложки
+    <div v-if="loading" class="text-center py-4 text-muted">Загрузка...</div>
+    <div v-else-if="items.length === 0" class="alert alert-secondary">Ничего не найдено.</div>
+
+    <div v-else class="d-flex flex-column gap-3">
+      <div v-for="item in items" :key="item.id" class="card shadow-sm">
+        <div class="card-body d-flex justify-content-between align-items-start gap-3">
+          <div class="d-flex gap-3 align-items-start">
+            <img
+              v-if="item.cover_url"
+              :src="`${API_URL}${item.cover_url}`"
+              alt="Обложка"
+              class="rounded border object-fit-cover flex-shrink-0"
+              style="width: 72px; height: 104px"
+            />
+            <div
+              v-else
+              class="rounded border bg-light d-flex align-items-center justify-content-center text-muted text-center small p-1 flex-shrink-0"
+              style="width: 72px; height: 104px; font-size: 11px"
+            >
+              Нет обложки
+            </div>
+
+            <div>
+              <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+                <span
+                  class="badge"
+                  :class="item.type === 'BOOK' ? 'bg-info text-dark' : 'bg-warning text-dark'"
+                >
+                  {{ item.type === 'BOOK' ? 'Книга' : 'Фильм' }}
+                </span>
+                <strong class="fs-5">{{ item.title }}</strong>
+                <span v-if="item.year" class="text-muted">({{ item.year }})</span>
+              </div>
+
+              <div v-if="item.genre" class="small text-muted mb-1">Жанр: {{ item.genre }}</div>
+
+              <div v-if="item.type === 'BOOK' && (item.author || item.pages)" class="small">
+                <span v-if="item.author">Автор: {{ item.author }}. </span>
+                <span v-if="item.pages">Страниц: {{ item.pages }}</span>
+              </div>
+
+              <div
+                v-if="item.type === 'MOVIE' && (item.director || item.duration_minutes)"
+                class="small"
+              >
+                <span v-if="item.director">Режиссёр: {{ item.director }}. </span>
+                <span v-if="item.duration_minutes">Длительность: {{ item.duration_minutes }} мин.</span>
+              </div>
+
+              <p v-if="item.description" class="mb-0 mt-2 small text-secondary">
+                {{ item.description }}
+              </p>
+            </div>
           </div>
 
-          <div>
-            <strong>[{{ item.type === 'BOOK' ? 'Книга' : 'Фильм' }}] {{ item.title }}</strong>
-            <span v-if="item.year"> ({{ item.year }})</span>
-            <div v-if="item.genre" style="font-size: 0.9em; color: var(--text-muted);">Жанр: {{ item.genre }}</div>
-            <div v-if="item.type === 'BOOK' && (item.author || item.pages)" style="font-size: 0.9em;">
-              <span v-if="item.author">Автор: {{ item.author }}. </span>
-              <span v-if="item.pages">Страниц: {{ item.pages }}</span>
+          <div class="d-flex flex-column gap-2 flex-shrink-0 align-items-end">
+            <div class="btn-group btn-group-sm">
+              <button type="button" class="btn btn-outline-secondary" @click="startEdit(item)">
+                Изменить
+              </button>
+              <button type="button" class="btn btn-outline-danger" @click="handleDelete(item.id)">
+                Удалить
+              </button>
             </div>
-            <div v-if="item.type === 'MOVIE' && (item.director || item.duration_minutes)" style="font-size: 0.9em;">
-              <span v-if="item.director">Режиссёр: {{ item.director }}. </span>
-              <span v-if="item.duration_minutes">Длительность: {{ item.duration_minutes }} мин.</span>
-            </div>
-            <p v-if="item.description" style="margin: 5px 0 0; font-size: 0.9em;">{{ item.description }}</p>
-          </div>
-        </div>
 
-        <div style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; align-items: flex-end;">
-          <div style="display: flex; gap: 6px;">
-            <button class="btn-secondary" @click="startEdit(item)">Изменить</button>
-            <button class="btn-danger" @click="handleDelete(item.id)">Удалить</button>
+            <label class="btn btn-outline-primary btn-sm mb-0">
+              {{ item.cover_url ? 'Сменить обложку' : 'Загрузить обложку' }}
+              <input
+                type="file"
+                accept="image/jpeg,image/png"
+                class="d-none"
+                @change="handleCoverUpload(item.id, $event)"
+              />
+            </label>
           </div>
-          <label class="btn-secondary" style="padding: 6px 12px; border-radius: var(--radius); font-size: 13px; cursor: pointer; background-color: #e5e7eb; color: var(--text);">
-            {{ item.cover_url ? 'Сменить обложку' : 'Загрузить обложку' }}
-            <input type="file" accept="image/jpeg,image/png" style="display: none;" @change="handleCoverUpload(item.id, $event)" />
-          </label>
         </div>
       </div>
 
-      <!-- Пагинация -->
-      <div v-if="totalPages > 1" style="display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 16px;">
-        <button class="btn-secondary" :disabled="page === 1" @click="changePage(page - 1)">Назад</button>
-        <span>Страница {{ page }} из {{ totalPages }}</span>
-        <button class="btn-secondary" :disabled="page === totalPages" @click="changePage(page + 1)">Вперёд</button>
-      </div>
+      <nav v-if="totalPages > 1" class="mt-2">
+        <ul class="pagination justify-content-center mb-0">
+          <li class="page-item" :class="{ disabled: page === 1 }">
+            <button type="button" class="page-link" @click="changePage(page - 1)">Назад</button>
+          </li>
+          <li class="page-item disabled">
+            <span class="page-link text-dark">Страница {{ page }} из {{ totalPages }}</span>
+          </li>
+          <li class="page-item" :class="{ disabled: page === totalPages }">
+            <button type="button" class="page-link" @click="changePage(page + 1)">Вперёд</button>
+          </li>
+        </ul>
+      </nav>
     </div>
   </div>
 </template>

@@ -76,44 +76,85 @@ onMounted(fetchLibraries);
 
 <template>
   <div>
-    <h1>Мои библиотеки</h1>
+    <h1 class="h3 mb-4">Мои библиотеки</h1>
 
-    <div v-if="error" style="color: var(--danger); margin-bottom: 15px; padding: 10px; border: 1px solid var(--danger); border-radius: var(--radius); background: #fef2f2;">
+    <div v-if="error" class="alert alert-danger" role="alert">
       {{ error }}
     </div>
 
-    <form @submit.prevent="handleSubmit" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px;">
-      <h3 style="margin: 0 0 4px;">{{ editingId ? 'Редактировать библиотеку' : 'Создать новую библиотеку' }}</h3>
+    <form @submit.prevent="handleSubmit" class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h2 class="h5 card-title mb-3">
+          {{ editingId ? 'Редактировать библиотеку' : 'Создать новую библиотеку' }}
+        </h2>
 
-      <input v-model="form.title" placeholder="Название библиотеки (например, Домашняя полка) *" required />
-      <textarea v-model="form.description" placeholder="Описание (необязательно)"></textarea>
+        <div class="mb-3">
+          <input
+            v-model="form.title"
+            class="form-control"
+            placeholder="Название библиотеки (например, Домашняя полка) *"
+            required
+          />
+        </div>
 
-      <div style="display: flex; gap: 10px;">
-        <button type="submit">{{ editingId ? 'Сохранить' : 'Создать' }}</button>
-        <button v-if="editingId" type="button" class="btn-secondary" @click="resetForm">Отмена</button>
+        <div class="mb-3">
+          <textarea
+            v-model="form.description"
+            class="form-control"
+            rows="2"
+            placeholder="Описание (необязательно)"
+          ></textarea>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary">
+            {{ editingId ? 'Сохранить' : 'Создать' }}
+          </button>
+          <button
+            v-if="editingId"
+            type="button"
+            class="btn btn-outline-secondary"
+            @click="resetForm"
+          >
+            Отмена
+          </button>
+        </div>
       </div>
     </form>
 
-    <div v-if="loading">Загрузка...</div>
-    <div v-else-if="libraries.length === 0">У вас пока нет ни одной библиотеки.</div>
-    <div v-else style="display: flex; flex-direction: column; gap: 10px;">
-      <div v-for="lib in libraries" :key="lib.id" style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
-        <div style="text-align: left;">
-          <RouterLink :to="`/libraries/${lib.id}`" style="display: block; font-size: 18px; font-weight: 600; color: var(--primary); text-decoration: none;">
-            {{ lib.title }}
-          </RouterLink>
-          <p v-if="lib.description" style="margin: 6px 0 0; font-size: 0.9em; color: var(--text-muted);">
-            {{ lib.description }}
-          </p>
-        </div>
+    <div v-if="loading" class="text-center py-4 text-muted">Загрузка...</div>
+    <div v-else-if="libraries.length === 0" class="alert alert-secondary">
+      У вас пока нет ни одной библиотеки.
+    </div>
 
+    <div v-else class="d-flex flex-column gap-3">
+      <div v-for="lib in libraries" :key="lib.id" class="card shadow-sm">
+        <div class="card-body d-flex justify-content-between align-items-start gap-3">
+          <div>
+            <RouterLink
+              :to="`/libraries/${lib.id}`"
+              class="h5 text-decoration-none text-primary d-block mb-1"
+            >
+              {{ lib.title }}
+            </RouterLink>
+            <p v-if="lib.description" class="text-muted small mb-0">
+              {{ lib.description }}
+            </p>
+          </div>
 
-        <div style="display: flex; gap: 6px; flex-shrink: 0;">
-          <RouterLink :to="`/libraries/${lib.id}`" style="padding: 8px 14px; border-radius: var(--radius); background: var(--primary); color: #fff; text-decoration: none; font-size: 14px;">
-            Открыть
-          </RouterLink>
-          <button class="btn-secondary" @click="startEdit(lib)">Изменить</button>
-          <button class="btn-danger" @click="handleDelete(lib.id)">Удалить</button>
+          <div class="d-flex gap-2 flex-shrink-0">
+            <RouterLink :to="`/libraries/${lib.id}`" class="btn btn-primary btn-sm">
+              Открыть
+            </RouterLink>
+            <div class="btn-group btn-group-sm">
+              <button type="button" class="btn btn-outline-secondary" @click="startEdit(lib)">
+                Изменить
+              </button>
+              <button type="button" class="btn btn-outline-danger" @click="handleDelete(lib.id)">
+                Удалить
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>

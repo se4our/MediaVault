@@ -1,18 +1,12 @@
 <template>
-  <Navbar />
-  <router-view></router-view>
+  <div class="min-vh-100 bg-light">
+    <Navbar />
+    <main class="container py-4">
+      <router-view />
+    </main>
+  </div>
 </template>
 
 <script setup>
 import Navbar from './components/Navbar.vue';
 </script>
-
-<style>
-/* Сюда можно добавить общие стили, если нужно */
-body {
-  font-family: Arial, sans-serif;
-  margin: 0;
-  padding: 0;
-  background-color: #f9f9f9;
-}
-</style>
