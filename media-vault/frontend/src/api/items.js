@@ -1,7 +1,7 @@
 import api from './axios';
 
 export const itemsApi = {
-  getAll: () => api.get('/items'),
+  getAll: (params) => api.get('/items', { params }),
   getOne: (id) => api.get(`/items/${id}`),
   create: (data) => api.post('/items', data),
   update: (id, data) => api.patch(`/items/${id}`, data),

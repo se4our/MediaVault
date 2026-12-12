@@ -1,7 +1,7 @@
 import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Loan } from '../libraries/entities/loan.entity'; 
+import { Loan } from './entities/loan.entity'; 
 import { LibraryItem } from '../libraries/entities/library-item.entity';
 
 @Injectable()

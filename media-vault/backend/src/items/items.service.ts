@@ -1,10 +1,11 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Brackets, Repository } from 'typeorm';
 import { Item } from './entities/item.entity';
 import { LibraryItem } from '../libraries/entities/library-item.entity';
 import { CreateItemDto } from './dto/create-item.dto';
 import { UpdateItemDto } from './dto/update-item.dto';
+import { FindItemsDto } from './dto/find-items.dto';
 
 @Injectable()
 export class ItemsService {
@@ -20,10 +21,40 @@ export class ItemsService {
     return this.itemsRepository.save(item);
   }
 
-  findAll(): Promise<Item[]> {
-    return this.itemsRepository.find({
-      order: { created_at: 'DESC' },
-    });
+  async findAll(query: FindItemsDto) {
+    const { search, type, page = 1, limit = 10 } = query;
+    const qb = this.itemsRepository.createQueryBuilder('item');
+
+    if (type) {
+      qb.andWhere('item.type = :type', { type });
+    }
+
+    if (search) {
+      qb.andWhere(
+        new Brackets((subQb) => {
+          subQb
+            .where('item.title LIKE :search', { search: `%${search}%` })
+            .orWhere('item.author LIKE :search', { search: `%${search}%` })
+            .orWhere('item.director LIKE :search', { search: `%${search}%` });
+        }),
+      );
+    }
+
+    qb.orderBy('item.created_at', 'DESC')
+      .skip((page - 1) * limit)
+      .take(limit);
+
+    const [data, total] = await qb.getManyAndCount();
+
+    return {
+      data,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
   }
 
   async findOne(id: number): Promise<Item> {

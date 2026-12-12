@@ -7,6 +7,12 @@ const loading = ref(false);
 const error = ref('');
 const editingId = ref(null);
 
+const search = ref('');
+const filterType = ref('');
+const page = ref(1);
+const limit = 10;
+const totalPages = ref(1);
+
 const initialForm = {
   type: 'BOOK',
   title: '',
@@ -25,13 +31,37 @@ const fetchItems = async () => {
   loading.value = true;
   error.value = '';
   try {
-    const { data } = await itemsApi.getAll();
-    items.value = data;
+    const { data: res } = await itemsApi.getAll({
+      search: search.value || undefined,
+      type: filterType.value || undefined,
+      page: page.value,
+      limit,
+    });
+    items.value = res.data;
+    totalPages.value = res.meta.totalPages || 1;
   } catch (err) {
     error.value = err.response?.data?.message || 'Ошибка загрузки каталога';
   } finally {
     loading.value = false;
   }
+};
+
+const applyFilters = () => {
+  page.value = 1;
+  fetchItems();
+};
+
+const resetFilters = () => {
+  search.value = '';
+  filterType.value = '';
+  page.value = 1;
+  fetchItems();
+};
+
+const changePage = (newPage) => {
+  if (newPage < 1 || newPage > totalPages.value) return;
+  page.value = newPage;
+  fetchItems();
 };
 
 const handleSubmit = async () => {
@@ -87,6 +117,9 @@ const handleDelete = async (id) => {
   error.value = '';
   try {
     await itemsApi.remove(id);
+    if (items.value.length === 1 && page.value > 1) {
+      page.value -= 1;
+    }
     await fetchItems();
   } catch (err) {
     error.value = err.response?.data?.message || 'Ошибка удаления';
@@ -97,15 +130,15 @@ onMounted(fetchItems);
 </script>
 
 <template>
-  <div style="max-width: 800px; margin: 0 auto; padding: 20px;">
+  <div>
     <h1>Общий каталог (Книги и Фильмы)</h1>
 
-    <div v-if="error" style="color: red; margin-bottom: 15px; padding: 10px; border: 1px solid red;">
+    <div v-if="error" style="color: var(--danger); margin-bottom: 15px; padding: 10px; border: 1px solid var(--danger); border-radius: var(--radius); background: #fef2f2;">
       {{ error }}
     </div>
 
-    <form @submit.prevent="handleSubmit" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 30px; border: 1px solid #ccc; padding: 15px;">
-      <h3>{{ editingId ? 'Редактировать запись' : 'Добавить новую запись' }}</h3>
+    <form @submit.prevent="handleSubmit" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px;">
+      <h3 style="margin: 0 0 4px;">{{ editingId ? 'Редактировать запись' : 'Добавить новую запись' }}</h3>
 
       <select v-model="form.type">
         <option value="BOOK">Книга</option>
@@ -129,18 +162,35 @@ onMounted(fetchItems);
 
       <div style="display: flex; gap: 10px;">
         <button type="submit">{{ editingId ? 'Сохранить' : 'Добавить' }}</button>
-        <button v-if="editingId" type="button" @click="resetForm">Отмена</button>
+        <button v-if="editingId" type="button" class="btn-secondary" @click="resetForm">Отмена</button>
       </div>
     </form>
 
+    <!-- Блок поиска и фильтрации -->
+    <div style="display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap;">
+      <input
+        v-model="search"
+        placeholder="Поиск по названию, автору или режиссёру..."
+        style="flex: 2; min-width: 220px;"
+        @keyup.enter="applyFilters"
+      />
+      <select v-model="filterType" style="flex: 1; min-width: 140px;" @change="applyFilters">
+        <option value="">Все типы</option>
+        <option value="BOOK">Книги</option>
+        <option value="MOVIE">Фильмы</option>
+      </select>
+      <button type="button" @click="applyFilters">Найти</button>
+      <button v-if="search || filterType" type="button" class="btn-secondary" @click="resetFilters">Сбросить</button>
+    </div>
+
     <div v-if="loading">Загрузка...</div>
-    <div v-else-if="items.length === 0">Каталог пока пуст.</div>
+    <div v-else-if="items.length === 0">Ничего не найдено.</div>
     <div v-else style="display: flex; flex-direction: column; gap: 10px;">
-      <div v-for="item in items" :key="item.id" style="border: 1px solid #ddd; padding: 15px; display: flex; justify-content: space-between; align-items: flex-start;">
+      <div v-for="item in items" :key="item.id" style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
         <div>
           <strong>[{{ item.type === 'BOOK' ? 'Книга' : 'Фильм' }}] {{ item.title }}</strong>
           <span v-if="item.year"> ({{ item.year }})</span>
-          <div v-if="item.genre" style="font-size: 0.9em; color: #666;">Жанр: {{ item.genre }}</div>
+          <div v-if="item.genre" style="font-size: 0.9em; color: var(--text-muted);">Жанр: {{ item.genre }}</div>
           <div v-if="item.type === 'BOOK' && (item.author || item.pages)" style="font-size: 0.9em;">
             <span v-if="item.author">Автор: {{ item.author }}. </span>
             <span v-if="item.pages">Страниц: {{ item.pages }}</span>
@@ -152,10 +202,17 @@ onMounted(fetchItems);
           <p v-if="item.description" style="margin: 5px 0 0; font-size: 0.9em;">{{ item.description }}</p>
         </div>
 
-        <div style="display: flex; gap: 5px;">
-          <button @click="startEdit(item)">Изменить</button>
-          <button @click="handleDelete(item.id)" style="color: red;">Удалить</button>
+        <div style="display: flex; gap: 6px; flex-shrink: 0;">
+          <button class="btn-secondary" @click="startEdit(item)">Изменить</button>
+          <button class="btn-danger" @click="handleDelete(item.id)">Удалить</button>
         </div>
+      </div>
+
+      <!-- Пагинация -->
+      <div v-if="totalPages > 1" style="display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 16px;">
+        <button class="btn-secondary" :disabled="page === 1" @click="changePage(page - 1)">Назад</button>
+        <span>Страница {{ page }} из {{ totalPages }}</span>
+        <button class="btn-secondary" :disabled="page === totalPages" @click="changePage(page + 1)">Вперёд</button>
       </div>
     </div>
   </div>

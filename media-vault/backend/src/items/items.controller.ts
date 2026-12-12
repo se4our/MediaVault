@@ -7,11 +7,13 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { ItemsService } from './items.service';
 import { CreateItemDto } from './dto/create-item.dto';
 import { UpdateItemDto } from './dto/update-item.dto';
+import { FindItemsDto } from './dto/find-items.dto';
 
 @ApiTags('items')
 @Controller('items')
@@ -24,8 +26,8 @@ export class ItemsController {
   }
 
   @Get()
-  findAll() {
-    return this.itemsService.findAll();
+  findAll(@Query() query: FindItemsDto) {
+    return this.itemsService.findAll(query);
   }
 
   @Get(':id')
