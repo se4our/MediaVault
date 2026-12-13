@@ -1,6 +1,7 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { itemsApi } from '../../api/items';
+import { useAuthStore } from '../../stores/auth';
 
 const API_URL = 'http://localhost:3000';
 
@@ -12,6 +13,10 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['updated', 'deleted', 'error']);
+
+const authStore = useAuthStore();
+const isAuth = computed(() => Boolean(authStore.user));
+const isAdmin = computed(() => authStore.user?.role === 'ADMIN');
 
 const isEditing = ref(false);
 const editForm = ref({
@@ -157,12 +162,20 @@ const handleDelete = async () => {
           </div>
         </div>
 
-        <div v-if="!isEditing" class="d-flex flex-column gap-2 flex-shrink-0 align-items-end">
+        <div
+          v-if="isAuth && !isEditing"
+          class="d-flex flex-column gap-2 flex-shrink-0 align-items-end"
+        >
           <div class="btn-group btn-group-sm">
             <button type="button" class="btn btn-outline-secondary" @click="startEdit">
               Изменить
             </button>
-            <button type="button" class="btn btn-outline-danger" @click="handleDelete">
+            <button
+              v-if="isAdmin"
+              type="button"
+              class="btn btn-outline-danger"
+              @click="handleDelete"
+            >
               Удалить
             </button>
           </div>
