@@ -6,6 +6,7 @@ import ItemsView from '../views/ItemsView.vue';
 import LibrariesView from '../views/LibrariesView.vue';
 import LibraryDetailView from '../views/LibraryDetailView.vue';
 import LoansView from '../views/LoansView.vue';
+import NotFoundView from '../views/NotFoundView.vue';
 
 const router = createRouter({
   history: createWebHistory(),
@@ -17,6 +18,7 @@ const router = createRouter({
     { path: '/loans', component: LoansView, meta: { requiresAuth: true } },
     { path: '/login', component: LoginView },
     { path: '/register', component: RegisterView },
+    { path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFoundView },
   ],
 });
 
