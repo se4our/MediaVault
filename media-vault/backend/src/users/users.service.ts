@@ -1,4 +1,4 @@
-import { Injectable, ConflictException } from '@nestjs/common';
+import { Injectable, ConflictException, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './entities/user.entity';
@@ -48,5 +48,13 @@ export class UsersService {
       },
       order: { created_at: 'DESC' }
     });
+  }
+
+  async updateRole(id: number, role: string): Promise<User> {
+    const user = await this.findById(id);
+    if (!user) throw new NotFoundException('Пользователь не найден');
+    
+    user.role = role as any; 
+    return this.usersRepository.save(user);
   }
 }
