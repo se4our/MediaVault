@@ -1,11 +1,14 @@
 <script setup>
 import { RouterLink, useRouter } from 'vue-router';
+import { useAuthStore } from '../stores/auth';
+import { storeToRefs } from 'pinia';
 
 const router = useRouter();
-const isAuth = () => Boolean(localStorage.getItem('token'));
+const authStore = useAuthStore();
+const { token, user } = storeToRefs(authStore);
 
 const logout = () => {
-  localStorage.removeItem('token');
+  authStore.logout();
   router.push('/login');
 };
 </script>
@@ -24,16 +27,24 @@ const logout = () => {
         <RouterLink to="/items" class="nav-link" active-class="active fw-semibold text-primary">
           Каталог
         </RouterLink>
-        <RouterLink to="/libraries" class="nav-link" active-class="active fw-semibold text-primary">
-          Мои библиотеки
-        </RouterLink>
-        <RouterLink to="/loans" class="nav-link" active-class="active fw-semibold text-primary">
-          Выдачи
-        </RouterLink>
+        
+        <!-- Показываем ссылки только авторизованным -->
+        <template v-if="token">
+          <RouterLink to="/libraries" class="nav-link" active-class="active fw-semibold text-primary">
+            Мои библиотеки
+          </RouterLink>
+          <RouterLink to="/loans" class="nav-link" active-class="active fw-semibold text-primary">
+            Выдачи
+          </RouterLink>
+          <!-- Ссылка на админку только для ADMIN -->
+          <RouterLink v-if="user?.role === 'ADMIN'" to="/admin" class="nav-link text-danger fw-bold" active-class="active">
+            Админ-панель
+          </RouterLink>
+        </template>
       </div>
 
       <div class="d-flex align-items-center gap-2">
-        <template v-if="isAuth()">
+        <template v-if="token">
           <button class="btn btn-outline-secondary btn-sm" @click="logout">
             Выйти
           </button>
