@@ -14,6 +14,8 @@ import { LoansService } from './loans.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { CreateLoanDto } from './dto/create-loan.dto';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '../auth/decorators/roles.decorator';
 
 @ApiTags('Loans')
 @ApiBearerAuth()
@@ -25,6 +27,13 @@ export class LoansController {
   @Get()
   findAll(@Request() req: any) {
     return this.loansService.findAllByUser(req.user.id);
+  }
+
+  @Get('all')
+  @Roles('ADMIN')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  findAllGlobal() {
+    return this.loansService.findAllGlobal();
   }
 
   @Get(':id')

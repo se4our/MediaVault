@@ -155,4 +155,11 @@ export class LoansService {
 
     await this.loanRepo.remove(loan);
   }
+
+  async findAllGlobal() {
+    return this.loanRepo.find({
+      relations: { libraryItem: { item: true, library: true }, borrower: true },
+      order: { borrowed_at: 'DESC' },
+    });
+  }
 }

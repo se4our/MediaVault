@@ -36,4 +36,17 @@ export class UsersService {
 
     return this.usersRepository.save(user);
   }
+
+  async findAll(): Promise<User[]> {
+    return this.usersRepository.find({
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        created_at: true,
+      },
+      order: { created_at: 'DESC' }
+    });
+  }
 }
