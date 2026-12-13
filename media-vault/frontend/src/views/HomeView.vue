@@ -68,8 +68,11 @@ onMounted(fetchDashboard);
         </h1>
         <p class="text-muted mb-0 d-flex align-items-center flex-wrap gap-2">
           <span>Добро пожаловать в <strong>MediaVault</strong> — вашу домашнюю библиотеку и фильмотеку.</span>
-          <span v-if="authStore.user?.role" class="badge bg-primary-subtle text-primary border border-primary-subtle">
-            Роль: {{ authStore.user.role }}
+          <span
+            v-if="authStore.user?.role === 'ADMIN'"
+            class="badge bg-primary-subtle text-primary border border-primary-subtle"
+          >
+            Роль: ADMIN
           </span>
         </p>
       </div>
