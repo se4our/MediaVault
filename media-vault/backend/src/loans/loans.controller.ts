@@ -1,7 +1,19 @@
-import { Controller, Get, Post, Patch, Param, Body, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  Request,
+  UseGuards,
+} from '@nestjs/common';
 import { LoansService } from './loans.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { CreateLoanDto } from './dto/create-loan.dto';
 
 @ApiTags('Loans')
 @ApiBearerAuth()
@@ -11,15 +23,27 @@ export class LoansController {
   constructor(private readonly loansService: LoansService) {}
 
   @Get()
-  findAll() { return this.loansService.findAll(); }
+  findAll(@Request() req: any) {
+    return this.loansService.findAllByUser(req.user.id);
+  }
+
+  @Get(':id')
+  findOne(@Param('id', ParseIntPipe) id: number, @Request() req: any) {
+    return this.loansService.findOne(id, req.user.id);
+  }
 
   @Post()
-  create(@Body() body: { itemId: number; borrowerId: number }) {
-    return this.loansService.create(body.itemId, body.borrowerId);
+  create(@Request() req: any, @Body() dto: CreateLoanDto) {
+    return this.loansService.create(req.user.id, dto);
   }
 
   @Patch(':id/return')
-  returnLoan(@Param('id') id: string) {
-    return this.loansService.returnLoan(Number(id));
+  returnLoan(@Param('id', ParseIntPipe) id: number, @Request() req: any) {
+    return this.loansService.returnLoan(id, req.user.id);
+  }
+
+  @Delete(':id')
+  remove(@Param('id', ParseIntPipe) id: number, @Request() req: any) {
+    return this.loansService.remove(id, req.user.id);
   }
 }

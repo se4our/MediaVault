@@ -31,6 +31,9 @@ export class LibraryItem {
   @Column({ type: 'varchar', default: 'PLANNING' })
   status: string;
 
+  @Column({ type: 'varchar', default: 'IN_LIBRARY' })
+  availability: string;
+
   @Column({ type: 'int', nullable: true })
   rating: number | null;
 

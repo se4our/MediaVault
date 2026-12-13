@@ -58,7 +58,7 @@ const statusBadgeClasses = {
   COMPLETED: 'bg-success',
   DROPPED: 'bg-danger',
 };
-
+ 
 const isOwner = computed(() => {
   return library.value?.owner_id === authStore.user?.id;
 });
@@ -342,127 +342,83 @@ onMounted(fetchData);
       </div>
 
       <!-- Форма добавления из каталога на полку (только для владельца и MEMBER) -->
+      <!-- Форма добавления из каталога на полку (только для владельца и MEMBER) -->
       <form v-if="canEditShelf" @submit.prevent="handleAdd" class="card shadow-sm mb-4">
         <div class="card-body">
           <h2 class="h5 card-title mb-3">Добавить на полку из общего каталога</h2>
 
           <div class="row g-3">
-            <div class="col-12">
-                <!-- Форма добавления из каталога на полку (только для владельца и MEMBER) -->
-                <form v-if="canEditShelf" @submit.prevent="handleAdd" class="card shadow-sm mb-4">
-                    <div class="card-body">
-                    <h2 class="h5 card-title mb-3">Добавить на полку из общего каталога</h2>
+            <div class="col-12 position-relative">
+              <div class="input-group">
+                <input
+                  v-model="catalogSearch"
+                  type="text"
+                  class="form-control"
+                  placeholder="Начните вводить название, автора или режиссёра..."
+                  autocomplete="off"
+                  @input="onCatalogSearchInput"
+                />
+                <button
+                  v-if="catalogSearch"
+                  type="button"
+                  class="btn btn-outline-secondary"
+                  @click="clearSelectedCatalogItem"
+                >
+                  ✕
+                </button>
+              </div>
 
-                    <div class="row g-3">
-                        <div class="col-12 position-relative">
-                        <div class="input-group">
-                            <input
-                            v-model="catalogSearch"
-                            type="text"
-                            class="form-control"
-                            placeholder="Начните вводить название, автора или режиссёра..."
-                            autocomplete="off"
-                            @input="onCatalogSearchInput"
-                            />
-                            <button
-                            v-if="catalogSearch"
-                            type="button"
-                            class="btn btn-outline-secondary"
-                            @click="clearSelectedCatalogItem"
-                            >
-                            ✕
-                            </button>
-                        </div>
+              <!-- Подсказка о выбранном элементе -->
+              <div v-if="selectedCatalogItem" class="form-text text-success">
+                Выбрано:
+                <strong>[{{ selectedCatalogItem.type === 'BOOK' ? 'Книга' : 'Фильм' }}] {{ selectedCatalogItem.title }}</strong>
+              </div>
 
-                        <!-- Подсказка о выбранном элементе -->
-                        <div v-if="selectedCatalogItem" class="form-text text-success">
-                            Выбрано:
-                            <strong>[{{ selectedCatalogItem.type === 'BOOK' ? 'Книга' : 'Фильм' }}] {{ selectedCatalogItem.title }}</strong>
-                        </div>
+              <!-- Индикатор загрузки или пустого результата -->
+              <div
+                v-else-if="catalogSearch.trim() && searchingCatalog"
+                class="list-group position-absolute w-100 shadow-sm mt-1"
+                style="z-index: 1000"
+              >
+                <div class="list-group-item text-muted small">Поиск в каталоге...</div>
+              </div>
 
-                        <!-- Индикатор загрузки или пустого результата -->
-                        <div
-                            v-else-if="catalogSearch.trim() && searchingCatalog"
-                            class="list-group position-absolute w-100 shadow-sm mt-1"
-                            style="z-index: 1000"
-                        >
-                            <div class="list-group-item text-muted small">Поиск в каталоге...</div>
-                        </div>
+              <div
+                v-else-if="catalogSearch.trim() && !searchingCatalog && catalogResults.length === 0"
+                class="list-group position-absolute w-100 shadow-sm mt-1"
+                style="z-index: 1000"
+              >
+                <div class="list-group-item text-muted small">Ничего не найдено</div>
+              </div>
 
-                        <div
-                            v-else-if="catalogSearch.trim() && !searchingCatalog && catalogResults.length === 0"
-                            class="list-group position-absolute w-100 shadow-sm mt-1"
-                            style="z-index: 1000"
-                        >
-                            <div class="list-group-item text-muted small">Ничего не найдено</div>
-                        </div>
-
-                        <!-- Выпадающий список найденных книг и фильмов -->
-                        <div
-                            v-if="catalogResults.length > 0"
-                            class="list-group position-absolute w-100 shadow mt-1"
-                            style="z-index: 1000; max-height: 260px; overflow-y: auto"
-                        >
-                            <button
-                            v-for="item in catalogResults"
-                            :key="item.id"
-                            type="button"
-                            class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
-                            @click="selectCatalogItem(item)"
-                            >
-                            <div>
-                                <span
-                                class="badge me-2"
-                                :class="item.type === 'BOOK' ? 'bg-info text-dark' : 'bg-warning text-dark'"
-                                >
-                                {{ item.type === 'BOOK' ? 'Книга' : 'Фильм' }}
-                                </span>
-                                <strong>{{ item.title }}</strong>
-                                <span v-if="item.year" class="text-muted ms-1">({{ item.year }})</span>
-                            </div>
-                            <small class="text-muted">
-                                {{ item.author || item.director || '' }}
-                            </small>
-                            </button>
-                        </div>
-                        </div>
-
-                        <div class="col-md-8">
-                        <select v-model="addForm.status" class="form-select">
-                            <option v-for="(label, key) in statusLabels" :key="key" :value="key">
-                            {{ label }}
-                            </option>
-                        </select>
-                        </div>
-
-                        <div class="col-md-4">
-                        <input
-                            v-model="addForm.rating"
-                            type="number"
-                            min="1"
-                            max="10"
-                            class="form-control"
-                            placeholder="Оценка (1–10)"
-                        />
-                        </div>
-
-                        <div class="col-12">
-                        <textarea
-                            v-model="addForm.review"
-                            class="form-control"
-                            rows="2"
-                            placeholder="Личная заметка или отзыв (необязательно)"
-                        ></textarea>
-                        </div>
-
-                        <div class="col-12">
-                        <button type="submit" class="btn btn-primary" :disabled="!addForm.item_id">
-                            Добавить на полку
-                        </button>
-                        </div>
-                    </div>
-                    </div>
-                </form>
+              <!-- Выпадающий список найденных книг и фильмов -->
+              <div
+                v-if="catalogResults.length > 0"
+                class="list-group position-absolute w-100 shadow mt-1"
+                style="z-index: 1000; max-height: 260px; overflow-y: auto"
+              >
+                <button
+                  v-for="item in catalogResults"
+                  :key="item.id"
+                  type="button"
+                  class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                  @click="selectCatalogItem(item)"
+                >
+                  <div>
+                    <span
+                      class="badge me-2"
+                      :class="item.type === 'BOOK' ? 'bg-info text-dark' : 'bg-dark'"
+                    >
+                      {{ item.type === 'BOOK' ? 'Книга' : 'Фильм' }}
+                    </span>
+                    <strong>{{ item.title }}</strong>
+                    <span v-if="item.year" class="text-muted ms-1">({{ item.year }})</span>
+                  </div>
+                  <small class="text-muted">
+                    {{ item.author || item.director || '' }}
+                  </small>
+                </button>
+              </div>
             </div>
 
             <div class="col-md-8">
@@ -494,7 +450,9 @@ onMounted(fetchData);
             </div>
 
             <div class="col-12">
-              <button type="submit" class="btn btn-primary">Добавить на полку</button>
+              <button type="submit" class="btn btn-primary" :disabled="!addForm.item_id">
+                Добавить на полку
+              </button>
             </div>
           </div>
         </div>
@@ -606,6 +564,18 @@ onMounted(fetchData);
                     >
                       {{ statusLabels[shelfItem.status] || shelfItem.status }}
                     </span>
+                    
+                    <span
+                      class="badge"
+                      :class="
+                            shelfItem.availability === 'BORROWED'
+                            ? 'bg-danger-subtle text-danger-emphasis border border-danger-subtle'
+                            : 'bg-light text-secondary border'
+                        "
+                    >
+                      {{ shelfItem.availability === 'BORROWED' ? 'Одолжено' : 'На полке' }}
+                    </span>
+
                     <span v-if="shelfItem.rating" class="badge bg-light text-dark border">
                       Оценка: {{ shelfItem.rating }}/10
                     </span>

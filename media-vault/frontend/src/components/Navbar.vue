@@ -27,6 +27,9 @@ const logout = () => {
         <RouterLink to="/libraries" class="nav-link" active-class="active fw-semibold text-primary">
           Мои библиотеки
         </RouterLink>
+        <RouterLink to="/loans" class="nav-link" active-class="active fw-semibold text-primary">
+          Выдачи
+        </RouterLink>
       </div>
 
       <div class="d-flex align-items-center gap-2">
